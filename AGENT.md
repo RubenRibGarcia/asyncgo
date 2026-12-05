@@ -236,10 +236,13 @@ from a `go build` in a working tree. The version is the git tag — never stored
 source.
 
 GitHub Releases is the changelog's single source of truth, so a commit that ships
-a user-visible change must be `feat:`, `fix:`, `perf:`, `refactor:` or `revert:`
-— `docs:`, `test:`, `ci:`, `build:`, `chore:` and `style:` never reach a release.
-Correct published notes with `gh release edit vX.Y.Z --notes-file <file>`; there
-is no second changelog file in the repository to keep in step.
+a user-visible change must be `feat:`, `fix:`, `perf:`, `refactor:`, `revert:`
+or `chore:` — `chore:` under **Maintenance**, for dependency bumps and repo
+config. `docs:`, `test:`, `ci:`, `build:` and `style:` never reach a release, and
+any other type is dropped by the catch-all parser rather than surfacing under a
+generated heading. Correct published notes with
+`gh release edit vX.Y.Z --notes-file <file>`; there is no second changelog file
+in the repository to keep in step.
 
 Preview what a release would say before dispatching:
 

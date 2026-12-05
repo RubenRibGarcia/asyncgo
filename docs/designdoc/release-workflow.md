@@ -296,8 +296,8 @@ the notes in the job log — enough to review the exact text before the real run
 #   in CI:          .github/workflows/release.yml (release body and site page)
 #
 # The rules below are the ones .goreleaser.yaml used to apply as regexes: only
-# feat / fix / perf / refactor / revert reach a release, everything else is
-# developer noise.
+# feat / fix / perf / refactor / revert / chore reach a release, everything else
+# is developer noise.
 
 [changelog]
 header = ""
@@ -327,19 +327,29 @@ tag_pattern = "v[0-9]*"
 sort_commits = "oldest"
 
 commit_parsers = [
-  { message = "^feat", group = "Added" },
-  { message = "^fix", group = "Fixed" },
-  { message = "^perf", group = "Performance" },
-  { message = "^refactor", group = "Changed" },
-  { message = "^revert", group = "Reverted" },
-  { message = "^docs", skip = true },
-  { message = "^test", skip = true },
-  { message = "^ci", skip = true },
-  { message = "^build", skip = true },
-  { message = "^chore", skip = true },
-  { message = "^style", skip = true },
+  { message = '^feat(\([^)]*\))?!?:', group = "Added" },
+  { message = '^fix(\([^)]*\))?!?:', group = "Fixed" },
+  { message = '^perf(\([^)]*\))?!?:', group = "Performance" },
+  { message = '^refactor(\([^)]*\))?!?:', group = "Changed" },
+  { message = '^revert(\([^)]*\))?!?:', group = "Reverted" },
+  { message = '^chore(\([^)]*\))?!?:', group = "Maintenance" },
+  { message = '^docs(\([^)]*\))?!?:', skip = true },
+  { message = '^test(\([^)]*\))?!?:', skip = true },
+  { message = '^ci(\([^)]*\))?!?:', skip = true },
+  { message = '^build(\([^)]*\))?!?:', skip = true },
+  { message = '^style(\([^)]*\))?!?:', skip = true },
+  { message = '.*', skip = true },
 ]
 ```
+
+Each pattern is anchored to a whole conventional header (`type`, optional
+`(scope)`, optional `!`, colon) because git-cliff's `message` match is an
+`is_match` over the full subject: a bare `^feat` also swallows `feature:`, and
+`^test` swallows `testimony:`. The trailing catch-all is not decoration — an
+unmatched conventional commit is not dropped, git-cliff groups it under its own
+capitalised type, so without it a typo'd type would publish under `### Fixture`.
+`chore:` lands in **Maintenance**; `protect_breaking_commits` still promotes a
+breaking commit out of a skip.
 
 Commit IDs render as links so an entry is traceable without opening the release
 page. `filter_unconventional = true` drops the merge commits and any stray
