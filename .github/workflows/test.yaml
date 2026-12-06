@@ -11,7 +11,7 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
-    lint:
+    check-lint:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
@@ -28,7 +28,7 @@ jobs:
             - name: Run Lint
               run: make lint
 
-    unit:
+    unit-test:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
@@ -53,7 +53,7 @@ jobs:
                   if-no-files-found: error
                   retention-days: 1
 
-    integration:
+    integration-test:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
