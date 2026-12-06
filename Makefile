@@ -1,6 +1,6 @@
 .SILENT:
 
-.PHONY: deps test pipeline-test build clean lint site-deps site-serve site-build site-versions release-notes
+.PHONY: deps test pipeline-test pipeline-test-unit pipeline-test-integration coverage-merge build clean lint site-deps site-serve site-build site-versions release-notes
 
 # The project site (site/) is built with MkDocs Material and published to GitHub
 # Pages by .github/workflows/docs.yml. It is versioned: every release line is
@@ -21,15 +21,24 @@ deps:
 test: pipeline-test
 	go tool go-test-coverage --config=.testcoverage.yaml
 
-pipeline-test:
-	go tool gotestsum --format pkgname-and-test-fails -- ./... ./test/integration/... -race -coverprofile=coverage.out -covermode=atomic
+pipeline-test: pipeline-test-unit pipeline-test-integration
+	$(MAKE) coverage-merge
+
+pipeline-test-unit:
+	go tool gotestsum --format pkgname-and-test-fails -- ./... -race -coverprofile=coverage-unit.out -covermode=atomic
+
+pipeline-test-integration:
+	go tool gotestsum --format pkgname-and-test-fails -- ./test/integration/... -race -coverprofile=coverage-integration.out -covermode=atomic
+
+coverage-merge:
+	go tool gocovmerge coverage-unit.out coverage-integration.out > coverage.out
 
 build:
 	go build ./...
 
 clean:
 	go clean ./...
-	rm -f coverage.out
+	rm -f coverage.out coverage-unit.out coverage-integration.out
 
 lint:
 	go tool golangci-lint run ./... ./test/integration/...

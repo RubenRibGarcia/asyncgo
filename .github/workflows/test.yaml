@@ -11,7 +11,7 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
-    test:
+    lint:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
@@ -28,13 +28,86 @@ jobs:
             - name: Run Lint
               run: make lint
 
-            - name: Test
-              run: make pipeline-test
+    unit:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+            - name: Setup Go
+              uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+              with:
+                  go-version-file: go.mod
+
+            - name: Prepare dependencies
+              run: make deps
+
+            - name: Test Unit
+              run: make pipeline-test-unit
+
+            - name: Upload Unit Coverage
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: coverage-unit
+                  path: coverage-unit.out
+                  if-no-files-found: error
+                  retention-days: 1
+
+    integration:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+            - name: Setup Go
+              uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+              with:
+                  go-version-file: go.mod
+
+            - name: Prepare dependencies
+              run: make deps
+
+            - name: Test Integration
+              run: make pipeline-test-integration
+
+            - name: Upload Integration Coverage
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: coverage-integration
+                  path: coverage-integration.out
+                  if-no-files-found: error
+                  retention-days: 1
+
+    coverage:
+        needs: [unit, integration]
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+            - name: Setup Go
+              uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+              with:
+                  go-version-file: go.mod
+
+            - name: Download Unit Coverage
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: coverage-unit
+                  path: .
+
+            - name: Download Integration Coverage
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: coverage-integration
+                  path: .
+
+            - name: Merge Coverage
+              run: make coverage-merge
 
             - name: Upload to Codecov
               uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
               with:
                   files: ./coverage.out
-                  flags: unittests
                   fail_ci_if_error: true
                   token: ${{ secrets.CODECOV_TOKEN }}
