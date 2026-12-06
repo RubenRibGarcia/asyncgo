@@ -79,7 +79,7 @@ jobs:
                   retention-days: 1
 
     coverage:
-        needs: [unit, integration]
+        needs: [unit-test, integration-test]
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
