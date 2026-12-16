@@ -1,6 +1,6 @@
 module github.com/RubenRibGarcia/asyncgo/test/integration
 
-go 1.26.0
+go 1.27
 
 require (
 	github.com/RubenRibGarcia/asyncgo v0.0.0
